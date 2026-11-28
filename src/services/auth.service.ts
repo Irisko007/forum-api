@@ -10,6 +10,21 @@ export function createAuthService(repository: UserRepository, jwtSecret: string)
   }
 
   return {
+    async getMe(accessToken) {
+      let id: number;
+      try {
+        const payload = jwt.verify(accessToken, jwtSecret);
+        id = typeof payload === "string" ? NaN : Number(payload.sub);
+      } catch {
+        return undefined;
+      }
+
+      if (!Number.isSafeInteger(id) || id < 1) return undefined;
+
+      const user = await repository.getById(id);
+      return user ? { id: user.id, email: user.email, name: user.name } : undefined;
+    },
+
     async register({ email, password }) {
       const user = await repository.addUser({ email, password: await hash(password, 12) });
       return { id: user.id, email: user.email, name: user.name };

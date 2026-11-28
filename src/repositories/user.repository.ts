@@ -3,6 +3,11 @@ import type { db as prismaDb } from "../prisma/db.js";
 
 export function createUserRepository(db: typeof prismaDb): UserRepository {
   return {
+    async getById(id) {
+      const user = await db.orm.public.User.where({ id }).first();
+      return user ?? undefined;
+    },
+
     async getByEmail(email) {
       const user = await db.orm.public.User.where({ email }).first();
       return user ?? undefined;
