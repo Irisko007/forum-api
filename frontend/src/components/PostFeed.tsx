@@ -9,24 +9,16 @@ interface PostFeedProps {
 
 export function PostFeed({ posts, isLoading, isError }: PostFeedProps) {
   return (
-    <section className="feed" id="feed" aria-labelledby="feed-title">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">РОЗМОВИ СПІЛЬНОТИ</p>
-          <h2 id="feed-title">Свіже у колі <span>✳</span></h2>
-        </div>
-        {!isLoading && !isError && <span className="post-count">{String(posts.length).padStart(2, '0')} теми</span>}
-      </div>
+    <section aria-labelledby="feed-title">
+      <h2 id="feed-title">Пости</h2>
       {isLoading ? (
-        <p className="feed-state" role="status">Завантажуємо розмови…</p>
+        <p role="status">Завантаження постів…</p>
       ) : isError ? (
-        <p className="feed-state" role="alert">Не вдалося завантажити пости. Перевірте, чи працює forum-api.</p>
+        <p role="alert">Не вдалося завантажити пости.</p>
       ) : posts.length === 0 ? (
-        <p className="feed-state" role="status">Поки що немає постів. Перша розмова чекає на вас.</p>
+        <p role="status">Поки що немає постів.</p>
       ) : (
-        <div className="post-list">
-          {posts.map((post, index) => <PostCard key={post.id} post={post} index={index} />)}
-        </div>
+        posts.map((post) => <PostCard key={post.id} post={post} />)
       )}
     </section>
   );
