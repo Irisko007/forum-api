@@ -1,0 +1,55 @@
+// use prisma-8
+
+model Product{
+  id  Int @id @default(autoincrement())
+  name String  @unique 
+  price Int
+  image String @default("")
+  categoryId Int
+  category Category @relation(fields: [categoryId], references: [id])
+  itemCart ItemCart[]
+}
+
+model Category{
+  id Int @id @default(autoincrement())
+  name String  @unique
+  products Product[]
+}
+
+model User{
+  id Int @id @default(autoincrement())
+  email String @unique
+  passwordHash String
+  sessions RefreshSessions[]
+  cart Cart?
+}
+
+model RefreshSessions{
+  id Int @id @default(autoincrement())
+  userId Int 
+  tokenHash String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Cart{
+  id Int @id @default(autoincrement())
+  userId Int @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemCart ItemCart[]
+}
+
+model ItemCart{
+  id Int @id @default(autoincrement())
+  cartId Int
+  productId Int
+  ammount Int @default(1)
+  cart Cart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  // Вказуємо що у таблиці пара значень повинна бути унікальною
+  // кошик 1 - продукт 10 - ✅
+  // кошик 2 - продукт 10 - ✅
+  // кошик 1 - продукт 10 - ❌ -> два продукта 10
+  @@unique([cartId, productId])
+}
